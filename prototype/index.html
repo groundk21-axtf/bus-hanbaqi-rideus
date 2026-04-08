@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>버스관광 예매 프로토타입</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#E03030',
+        'primary-dark': '#c02020',
+      }
+    }
+  }
+}
+</script>
+<style>
+:root { --border: #e5e5e5; --text-sec: #666; --text-tri: #999; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.placeholder-img { background: linear-gradient(135deg, #e8e8e8 25%, #ddd 50%, #e8e8e8 75%); display:flex; align-items:center; justify-content:center; color:#999; font-size:14px; }
+.page { display:none; } .page.active { display:flex; }
+.chip { padding:4px 12px; border-radius:9999px; font-size:12px; border:1px solid var(--border); cursor:pointer; white-space:nowrap; }
+.chip.active { background:#E03030; color:white; border-color:#E03030; }
+.radio-item { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid var(--border); border-radius:10px; cursor:pointer; transition:all 0.15s; }
+.radio-item:hover { border-color:#ccc; }
+.radio-item.selected { border-color:#E03030; background:#fef2f2; }
+.radio-item.disabled { opacity:0.5; pointer-events:none; }
+.radio-dot { width:18px; height:18px; border-radius:50%; border:2px solid #ccc; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.radio-item.selected .radio-dot { border-color:#E03030; }
+.radio-dot-inner { width:10px; height:10px; border-radius:50%; background:#E03030; display:none; }
+.radio-item.selected .radio-dot-inner { display:block; }
+.btn-primary { width:100%; padding:14px; border-radius:10px; font-weight:700; color:white; background:#E03030; border:none; cursor:pointer; font-size:15px; transition:all 0.15s; }
+.btn-primary:hover { background:#c02020; }
+.btn-primary:disabled { background:#d1d5db; cursor:not-allowed; }
+.accordion-head { display:flex; justify-content:space-between; align-items:center; padding:14px 0; cursor:pointer; font-weight:700; font-size:14px; border-bottom:1px solid var(--border); }
+.accordion-body { padding:12px 0; font-size:14px; color:#666; }
+.check-box { width:20px; height:20px; border-radius:4px; border:2px solid #ccc; display:flex; align-items:center; justify-content:center; font-size:11px; color:white; cursor:pointer; flex-shrink:0; }
+.check-box.checked { background:#E03030; border-color:#E03030; }
+.progress-bar { height:6px; background:#e5e5e5; border-radius:3px; }
+.progress-fill { height:100%; background:#E03030; border-radius:3px; transition:width 0.3s; }
+</style>
+</head>
+<body class="bg-white min-h-screen">
+
+<!-- ===== HEADER (GNB) ===== -->
+<header id="header" class="sticky top-0 z-50 bg-white border-b border-gray-200">
+  <div class="max-w-[1200px] mx-auto h-14 flex items-center px-6">
+    <span id="backBtn" class="mr-4 text-xl text-gray-400 hover:text-gray-700 cursor-pointer hidden">←</span>
+    <a onclick="goPage('home')" class="font-bold text-lg text-primary cursor-pointer">버스관광</a>
+    <nav class="flex items-center gap-6 ml-8">
+      <a onclick="goPage('list','버스 관광 코스')" class="text-sm text-gray-500 hover:text-gray-800 cursor-pointer">상품 목록</a>
+      <a class="text-sm text-gray-500 hover:text-gray-800 cursor-pointer">나의 예매</a>
+    </nav>
+    <div class="flex-1"></div>
+    <span class="text-sm text-gray-500">로그인</span>
+  </div>
+</header>
+
+<!-- ===== P01 HOME ===== -->
+<div id="page-home" class="page active flex-col min-h-[calc(100vh-57px)]">
+  <main class="max-w-[1200px] mx-auto w-full px-6">
+
+    <!-- Hero Banner -->
+    <div class="rounded-xl mt-6 overflow-hidden" style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 60px; position:relative; text-align:center;">
+      <p class="text-sm text-white/70 mb-2">2026 봄 시즌</p>
+      <h2 class="text-3xl font-bold leading-tight text-white mb-2">남도의 봄을 버스 타고<br>편하게 만나보세요</h2>
+      <p class="text-sm text-white/70 mb-6">순천만, 여수, 담양, 보성 — 매주 정기 운행 버스 관광</p>
+      <!-- Search Bar -->
+      <div class="w-full max-w-[680px] bg-white rounded-2xl shadow-lg p-1.5 flex items-center gap-0">
+        <!-- 어디로 -->
+        <div class="flex-1 relative">
+          <select id="searchRegion" class="w-full appearance-none bg-transparent pl-10 pr-4 py-3 text-sm text-gray-700 outline-none cursor-pointer border-r border-gray-200">
+            <option value="">전체 지역</option>
+            <option>전남</option><option>전북</option><option>경남</option><option>경기</option><option>제주</option>
+          </select>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base">📍</span>
+        </div>
+        <!-- 언제 -->
+        <div class="flex-1 relative">
+          <select id="searchWhen" class="w-full appearance-none bg-transparent pl-10 pr-4 py-3 text-sm text-gray-700 outline-none cursor-pointer border-r border-gray-200">
+            <option value="">날짜 무관</option>
+            <option>월요일</option><option>화요일</option><option>수요일</option><option>목요일</option><option>금요일</option><option>토요일</option><option>일요일</option>
+            <option>이번 주</option><option>이번 달</option>
+          </select>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base">📅</span>
+        </div>
+        <!-- 유형 -->
+        <div class="flex-1 relative">
+          <select id="searchType" class="w-full appearance-none bg-transparent pl-10 pr-4 py-3 text-sm text-gray-700 outline-none cursor-pointer">
+            <option value="">전체 상품</option>
+            <option>당일 코스</option><option>숙박 여행</option><option>시티투어</option><option>셔틀버스</option>
+          </select>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base">🚌</span>
+        </div>
+        <!-- 검색 버튼 -->
+        <button onclick="heroSearch()" class="px-6 py-3 bg-primary text-white font-bold text-sm rounded-xl hover:bg-primary-dark shrink-0 ml-1">검색</button>
+      </div>
+      <div class="flex gap-3 mt-3">
+        <span onclick="heroQuick('순천')" class="text-xs text-white/60 hover:text-white cursor-pointer px-2 py-1 rounded-full border border-white/20 hover:border-white/40 transition">#순천만</span>
+        <span onclick="heroQuick('여수')" class="text-xs text-white/60 hover:text-white cursor-pointer px-2 py-1 rounded-full border border-white/20 hover:border-white/40 transition">#여수</span>
+        <span onclick="heroQuick('담양')" class="text-xs text-white/60 hover:text-white cursor-pointer px-2 py-1 rounded-full border border-white/20 hover:border-white/40 transition">#담양</span>
+        <span onclick="heroQuick('제주')" class="text-xs text-white/60 hover:text-white cursor-pointer px-2 py-1 rounded-full border border-white/20 hover:border-white/40 transition">#제주 여행</span>
+        <span onclick="heroQuick('강진')" class="text-xs text-white/60 hover:text-white cursor-pointer px-2 py-1 rounded-full border border-white/20 hover:border-white/40 transition">#강진 시티투어</span>
+      </div>
+      <div style="position:absolute;right:40px;bottom:10px;opacity:0.08;font-size:140px;color:white;line-height:1;">🚌</div>
+    </div>
+
+    <!-- Quick Menu Icons -->
+    <div class="grid grid-cols-5 gap-4 mt-8 mb-2">
+      <button onclick="goPage('list','남도한바퀴')" class="flex flex-col items-center gap-2 py-4 rounded-xl border border-gray-100 hover:border-gray-300 hover:shadow-sm transition">
+        <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center text-2xl">🚍</div>
+        <span class="text-xs font-bold text-gray-700">남도한바퀴</span>
+      </button>
+      <button onclick="goPage('list','여행상품')" class="flex flex-col items-center gap-2 py-4 rounded-xl border border-gray-100 hover:border-gray-300 hover:shadow-sm transition">
+        <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-2xl">🧳</div>
+        <span class="text-xs font-bold text-gray-700">여행상품</span>
+      </button>
+      <button onclick="goPage('list','시티투어')" class="flex flex-col items-center gap-2 py-4 rounded-xl border border-gray-100 hover:border-gray-300 hover:shadow-sm transition">
+        <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-2xl">🏛️</div>
+        <span class="text-xs font-bold text-gray-700">시티투어</span>
+      </button>
+      <button onclick="goPage('list','셔틀버스')" class="flex flex-col items-center gap-2 py-4 rounded-xl border border-gray-100 hover:border-gray-300 hover:shadow-sm transition">
+        <div class="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center text-2xl">🚐</div>
+        <span class="text-xs font-bold text-gray-700">셔틀버스</span>
+      </button>
+      <button class="flex flex-col items-center gap-2 py-4 rounded-xl border border-gray-100 hover:border-gray-300 hover:shadow-sm transition">
+        <div class="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center text-2xl">📋</div>
+        <span class="text-xs font-bold text-gray-700">나의 예매</span>
+      </button>
+    </div>
+
+    <!-- Notice Bar -->
+    <div class="flex items-center gap-2 px-4 py-2.5 bg-gray-50 rounded-lg mt-2 mb-6">
+      <span class="text-xs font-bold text-primary bg-red-50 px-2 py-0.5 rounded">공지</span>
+      <span class="text-xs text-gray-600">남도한바퀴 탑승홈 변경 안내 — 유스퀘어 2번홈 → 3번홈 (4/1~)</span>
+    </div>
+
+    <!-- Category Tabs + Products -->
+    <div class="flex border-b border-gray-200">
+      <button onclick="setHomeTab('bus')" id="homeTab-bus" class="px-6 py-3 text-sm font-bold border-b-2 border-primary text-primary">버스 관광 코스</button>
+      <button onclick="setHomeTab('travel')" id="homeTab-travel" class="px-6 py-3 text-sm font-bold border-b-2 border-transparent text-gray-500">여행 패키지</button>
+    </div>
+    <section class="py-6">
+      <h2 class="font-bold text-lg mb-4">지금 인기 있는 코스</h2>
+      <div id="homeGrid" class="grid grid-cols-4 gap-4"></div>
+      <button onclick="goPage('list','버스 관광 코스')" class="block mt-6 py-2.5 text-center border border-gray-200 rounded-lg text-sm text-gray-500 hover:bg-gray-50 max-w-xs mx-auto w-full">상품 더보기 →</button>
+    </section>
+
+    <!-- Bottom Info Section -->
+    <div class="grid grid-cols-3 gap-4 py-8 border-t border-gray-200">
+      <div class="flex items-start gap-3 p-4 rounded-lg bg-gray-50">
+        <span class="text-2xl">🕐</span>
+        <div><p class="text-sm font-bold mb-1">간편 예매</p><p class="text-xs text-gray-500">3분 만에 비회원 예매 완료</p></div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-lg bg-gray-50">
+        <span class="text-2xl">📍</span>
+        <div><p class="text-sm font-bold mb-1">탑승지 선택</p><p class="text-xs text-gray-500">가까운 정류장에서 바로 탑승</p></div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-lg bg-gray-50">
+        <span class="text-2xl">💳</span>
+        <div><p class="text-sm font-bold mb-1">안심 환불</p><p class="text-xs text-gray-500">7일 전 무료 취소</p></div>
+      </div>
+    </div>
+
+    <!-- Customer Center -->
+    <div class="flex items-center justify-between py-6 border-t border-gray-200">
+      <div>
+        <p class="text-sm font-bold mb-1">고객센터</p>
+        <p class="text-xl font-bold text-primary">1588-0000</p>
+        <p class="text-xs text-gray-400 mt-1">평일 09:00 ~ 18:00 (주말·공휴일 휴무)</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50">자주 묻는 질문</button>
+        <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50">1:1 문의</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="mt-auto border-t border-gray-200 bg-gray-50">
+    <div class="max-w-[1200px] mx-auto px-6 py-6">
+      <div class="flex gap-6 text-xs text-gray-500 mb-3">
+        <span class="hover:text-gray-700 cursor-pointer">서비스 안내</span>
+        <span class="font-bold hover:text-gray-700 cursor-pointer">이용약관</span>
+        <span class="font-bold hover:text-gray-700 cursor-pointer">개인정보처리방침</span>
+        <span class="hover:text-gray-700 cursor-pointer">고객센터</span>
+      </div>
+      <p class="text-xs text-gray-400">금호고속관광 주식회사 | 대표이사 OOO | 사업자등록번호 000-00-00000</p>
+      <p class="text-xs text-gray-400">전남 광주광역시 서구 무진대로 000 | TEL 1588-0000</p>
+      <p class="text-xs text-gray-400 mt-2">© 2026 금호고속관광. All rights reserved.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== P02 PRODUCT LIST ===== -->
+<div id="page-list" class="page flex-col min-h-[calc(100vh-57px)]">
+  <!-- Category Hero -->
+  <div id="listHero" class="rounded-xl mx-6 mt-6 px-10 py-8 relative overflow-hidden" style="background:linear-gradient(135deg,#1a1a2e,#0f3460)">
+    <p id="listHeroSub" class="text-sm text-white/70 mb-1">매주 정기 운행</p>
+    <h2 id="listHeroTitle" class="text-2xl font-bold text-white leading-tight mb-1">남도한바퀴</h2>
+    <p id="listHeroDesc" class="text-sm text-white/80">순천만, 여수, 담양 — 남도의 아름다운 풍경을 편하게</p>
+    <span id="listHeroEmoji" class="absolute right-10 top-1/2 -translate-y-1/2 text-[80px] opacity-20">🚍</span>
+  </div>
+  <div class="max-w-[1200px] mx-auto w-full px-6 py-6 flex gap-8">
+    <aside class="w-56 shrink-0">
+      <h1 id="listTitle" class="font-bold text-lg mb-4">버스 관광 코스</h1>
+      <div class="mb-5">
+        <h3 class="font-bold text-sm mb-2">지역</h3>
+        <div id="filterRegion" class="space-y-1.5"></div>
+      </div>
+      <div>
+        <h3 class="font-bold text-sm mb-2">기간</h3>
+        <div id="filterDuration" class="space-y-1.5"></div>
+      </div>
+    </aside>
+    <div class="flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <span id="listCount" class="text-sm text-gray-500">총 0개</span>
+        <select id="listSort" onchange="renderList()" class="text-sm border border-gray-200 rounded px-3 py-1.5">
+          <option>기본</option><option>가격 낮은 순</option><option>가격 높은 순</option>
+        </select>
+      </div>
+      <div id="listGrid" class="grid grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== P03 PRODUCT DETAIL ===== -->
+<div id="page-detail" class="page flex-col">
+  <div class="max-w-[1200px] mx-auto w-full px-6 py-6">
+    <div class="flex gap-8 mb-8">
+      <div class="w-[480px] shrink-0">
+        <div class="placeholder-img rounded-lg" style="aspect-ratio:4/3">상품 이미지 갤러리</div>
+      </div>
+      <div class="flex-1" id="detailRight"></div>
+    </div>
+    <div class="border-t border-gray-200" id="detailAccordions"></div>
+  </div>
+</div>
+
+<!-- ===== P04 DATE ===== -->
+<div id="page-date" class="page flex-col">
+  <div class="px-6 py-2 bg-white border-b border-gray-200">
+    <div class="max-w-[800px] mx-auto">
+      <div class="flex justify-between text-xs text-gray-400 mb-1"><span>STEP 1/4</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+    </div>
+  </div>
+  <div class="max-w-[800px] mx-auto w-full px-6 py-6">
+    <div id="dateContext" class="mb-6 pb-4 border-b border-gray-200"></div>
+    <div class="flex gap-8">
+      <div class="flex-1" id="dateMain"></div>
+      <aside class="w-64 shrink-0">
+        <div class="border border-gray-200 rounded-lg p-4 sticky top-20" id="dateSidebar"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ===== P05 SEAT ===== -->
+<div id="page-seat" class="page flex-col">
+  <div class="px-6 py-2 bg-white border-b border-gray-200">
+    <div class="max-w-[800px] mx-auto">
+      <div class="flex justify-between text-xs text-gray-400 mb-1"><span>STEP 2/4</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+    </div>
+  </div>
+  <div class="max-w-[800px] mx-auto w-full px-6 py-6">
+    <div id="seatDateCtx" class="mb-6 pb-4 border-b border-gray-200 text-sm text-gray-500"></div>
+    <div class="flex gap-8">
+      <div class="flex-1" id="seatLeft"></div>
+      <div class="w-72 shrink-0" id="seatRight"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== P06 INFO ===== -->
+<div id="page-info" class="page flex-col">
+  <div class="px-6 py-2 bg-white border-b border-gray-200">
+    <div class="max-w-[800px] mx-auto">
+      <div class="flex justify-between text-xs text-gray-400 mb-1"><span>STEP 3/4</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+    </div>
+  </div>
+  <div class="max-w-[800px] mx-auto w-full px-6 py-6">
+    <div class="flex gap-8">
+      <aside class="w-72 shrink-0" id="infoSummary"></aside>
+      <div class="flex-1" id="infoForm"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const products = [
+  { id:"namdo-01", name:"봄(화) 순천·여수 오션뷰 여행", type:"namdo", category:"남도한바퀴", region:"전남", duration:"당일", opDays:["화"], adultPrice:35000, childPrice:25000, seats:12, status:"판매중", recommended:true,
+    schedule:[{t:"08:30",p:"광주 유스퀘어 출발"},{t:"10:00",p:"순천만습지",d:"갈대밭 산책"},{t:"12:00",p:"점심식사",d:"별도"},{t:"13:30",p:"여수 해상케이블카"},{t:"15:30",p:"여수 낭만포차거리"},{t:"17:00",p:"광주 유스퀘어 도착"}],
+    bps:[{id:"bp1",name:"광주 유스퀘어",time:"08:30",remain:8},{id:"bp2",name:"나주 혁신도시",time:"08:50",remain:3},{id:"bp3",name:"순천 버스터미널",time:"09:10",remain:0}],
+    includes:["왕복 버스 요금","순천만습지 입장료","여수 해상케이블카 탑승료"], excludes:["점심식사","개인 경비","여행자 보험"],
+    refund:[{c:"7일 전",f:"무료"},{c:"6~3일 전",f:"20%"},{c:"2~1일 전",f:"50%"},{c:"당일/노쇼",f:"100%"}] },
+  { id:"namdo-02", name:"봄(목) 담양·곡성 기차마을", type:"namdo", category:"남도한바퀴", region:"전남", duration:"당일", opDays:["목"], adultPrice:32000, childPrice:22000, seats:25, status:"판매중", recommended:true,
+    schedule:[{t:"08:30",p:"광주 유스퀘어 출발"},{t:"09:30",p:"담양 메타세쿼이아길"},{t:"11:00",p:"담양 죽녹원"},{t:"12:00",p:"점심식사 (대통밥)",d:"별도"},{t:"13:30",p:"곡성 기차마을"},{t:"16:00",p:"광주 유스퀘어 도착"}],
+    bps:[{id:"bp4",name:"광주 유스퀘어",time:"08:30",remain:20},{id:"bp5",name:"광주 송정역",time:"08:45",remain:5}],
+    includes:["왕복 버스 요금","죽녹원 입장료","기차마을 입장료"], excludes:["점심식사","개인 경비"],
+    refund:[{c:"7일 전",f:"무료"},{c:"6~3일 전",f:"20%"},{c:"2~1일 전",f:"50%"},{c:"당일/노쇼",f:"100%"}] },
+  { id:"namdo-03", name:"봄(토) 보성 녹차밭·벌교", type:"namdo", category:"남도한바퀴", region:"전남", duration:"당일", opDays:["토"], adultPrice:38000, childPrice:28000, seats:0, status:"매진", recommended:false,
+    schedule:[], bps:[], includes:[], excludes:[], refund:[] },
+  { id:"travel-01", name:"제주 3박4일 힐링 여행", type:"travel", category:"여행상품", region:"제주", duration:"3박4일", adultPrice:790000, childPrice:590000, seats:23, status:"판매중", recommended:true,
+    roomPrices:[{type:"싱글",price:890000},{type:"더블",price:790000,note:"1인 기준"},{type:"트윈",price:790000,note:"1인 기준"}],
+    rounds:[{r:1,s:"04.11",e:"04.14",dur:"3박4일",remain:12},{r:2,s:"04.25",e:"04.28",dur:"3박4일",remain:8},{r:3,s:"05.09",e:"05.12",dur:"3박4일",remain:3},{r:4,s:"05.30",e:"06.02",dur:"3박4일",remain:0}],
+    schedule:[{day:1,t:"08:00",p:"광주 출발"},{day:1,t:"12:00",p:"점심 (포함)",d:"흑돼지"},{day:1,t:"14:00",p:"성산일출봉"},{day:2,t:"08:00",p:"조식 (포함)"},{day:2,t:"09:00",p:"한라산 영실 코스"},{day:3,t:"09:00",p:"우도 투어"},{day:4,t:"10:00",p:"동문시장"},{day:4,t:"14:00",p:"광주 도착"}],
+    bps:[{id:"bp7",name:"광주 유스퀘어",time:"08:00",remain:15},{id:"bp8",name:"광주 송정역",time:"08:20",remain:8}],
+    accommodation:{name:"제주 OO 리조트",grade:"4성급",rooms:"더블룸 / 트윈룸"},
+    includes:["왕복 버스 요금","숙소 3박","입장료","식사 8회"], excludes:["2일차 중식","개인 경비"],
+    refund:[{c:"14일 전",f:"무료"},{c:"13~7일 전",f:"30%"},{c:"6~3일 전",f:"50%"},{c:"2~1일 전",f:"80%"},{c:"당일/노쇼",f:"100%"}] },
+  { id:"citytour-01", name:"[강진] 봄금봄파", type:"citytour", category:"시티투어", region:"전남", duration:"당일", adultPrice:15000, childPrice:10000, seats:39, status:"판매중", recommended:true,
+    rounds:[{r:1,s:"04.04",e:"04.04",dur:"당일",remain:20},{r:2,s:"04.11",e:"04.11",dur:"당일",remain:15},{r:3,s:"04.25",e:"04.25",dur:"당일",remain:4}],
+    schedule:[{t:"09:00",p:"유스퀘어 3번홈 출발"},{t:"10:30",p:"강진 다산초당"},{t:"12:00",p:"점심식사",d:"한정식 (별도)"},{t:"13:30",p:"강진 백련사"},{t:"15:00",p:"강진 청자박물관"},{t:"17:00",p:"유스퀘어 도착"}],
+    bps:[{id:"bp9",name:"광주 유스퀘어 3번홈",time:"09:00",remain:30},{id:"bp10",name:"나주 버스터미널",time:"09:30",remain:9}],
+    includes:["왕복 버스 요금","다산초당 입장료","청자박물관 입장료"], excludes:["점심식사","개인 경비"],
+    refund:[{c:"7일 전",f:"무료"},{c:"6~3일 전",f:"20%"},{c:"2~1일 전",f:"50%"},{c:"당일/노쇼",f:"100%"}] },
+  { id:"citytour-02", name:"[광양] 매화축제 투어", type:"citytour", category:"시티투어", region:"전남", duration:"당일", adultPrice:18000, childPrice:12000, seats:10, status:"판매중", recommended:false,
+    rounds:[{r:1,s:"04.05",e:"04.05",dur:"당일",remain:10},{r:2,s:"04.12",e:"04.12",dur:"당일",remain:0}],
+    schedule:[{t:"08:30",p:"광주 유스퀘어 출발"},{t:"10:00",p:"광양 매화마을"},{t:"12:00",p:"점심",d:"별도"},{t:"14:00",p:"섬진강 기차마을"},{t:"16:30",p:"광주 유스퀘어 도착"}],
+    bps:[{id:"bp11",name:"광주 유스퀘어",time:"08:30",remain:10}],
+    includes:["왕복 버스 요금","매화마을 입장"], excludes:["점심식사","개인 경비"],
+    refund:[{c:"7일 전",f:"무료"},{c:"6~3일 전",f:"20%"},{c:"2~1일 전",f:"50%"},{c:"당일/노쇼",f:"100%"}] },
+  { id:"shuttle-01", name:"상무대 셔틀버스", type:"shuttle", category:"셔틀버스", region:"전남", duration:"—", opDays:["월","화","수","목","금"], adultPrice:5000, seats:45, status:"판매중", recommended:false,
+    shuttleRoute:[{name:"광주 유스퀘어",time:"08:00"},{name:"상무지구 정류장",time:"08:20"},{name:"상무대 정문",time:"08:40"}],
+    shuttleTimetable:"평일 08:00~18:00 (1시간 간격) / 주말·공휴일 운행 없음",
+    schedule:[], bps:[], includes:["버스 요금"], excludes:[],
+    refund:[{c:"1일 전",f:"무료"},{c:"당일",f:"100%"}] }
+];
+
+// ===== BOOKING STATE =====
+let booking = { productId:'', productName:'', productType:'', selectedDate:'', selectedRound:null, bpId:'', bpName:'', bpTime:'', adults:1, children:0, adultPrice:0, childPrice:0 };
+let currentListCategory = '버스 관광 코스';
+let listFilters = { region:'전체', duration:'전체' };
+
+// ===== NAVIGATION =====
+let pageHistory = ['home'];
+function goPage(name, arg) {
+  if(pageHistory[pageHistory.length-1] !== name) pageHistory.push(name);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('backBtn').classList.toggle('hidden', name==='home');
+  window.scrollTo(0,0);
+  if(name==='home') renderHome();
+  if(name==='list') { currentListCategory=arg||'버스 관광 코스'; renderList(); }
+  if(name==='detail') renderDetail(arg);
+  if(name==='date') renderDate();
+  if(name==='seat') renderSeat();
+  if(name==='info') renderInfo();
+}
+function goBack() {
+  if(pageHistory.length > 1) {
+    pageHistory.pop();
+    const prev = pageHistory[pageHistory.length-1];
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-'+prev).classList.add('active');
+    document.getElementById('backBtn').classList.toggle('hidden', prev==='home');
+    window.scrollTo(0,0);
+  }
+}
+document.getElementById('backBtn').onclick = goBack;
+
+// ===== HELPERS =====
+const fmt = n => n.toLocaleString()+'원';
+const catMap = {'버스 관광 코스':['남도한바퀴','시티투어','셔틀버스'], '여행 패키지':['여행상품'], '남도한바퀴':['남도한바퀴'], '여행상품':['여행상품'], '시티투어':['시티투어'], '셔틀버스':['셔틀버스']};
+
+function makeCard(p) {
+  const sold = p.status==='매진';
+  return `<div onclick="${sold?'':'goPage(\'detail\',\''+p.id+'\')'}" class="rounded-lg border border-gray-200 overflow-hidden ${sold?'opacity-60':'hover:shadow-md cursor-pointer'} transition">
+    <div class="placeholder-img relative" style="aspect-ratio:3/2">${sold?'<div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white font-bold text-lg">매진</div>':'상품 이미지'}</div>
+    <div class="p-3">
+      <p class="font-bold text-sm leading-tight mb-1">${p.name}</p>
+      <div class="flex gap-1 mb-1"><span class="text-xs px-1.5 py-0.5 bg-gray-100 rounded">${p.region}</span><span class="text-xs px-1.5 py-0.5 bg-gray-100 rounded">${p.duration}</span></div>
+      ${p.opDays?`<p class="text-xs text-gray-500 mb-1">매주 ${p.opDays.join('·')}요일</p>`:''}
+      <p class="text-sm font-bold text-primary">성인 ${fmt(p.adultPrice)}</p>
+      <p class="text-xs mt-0.5 ${p.seats<=5&&p.seats>0?'text-amber-500':'text-gray-500'}">${sold?'매진':'잔여 '+p.seats+'석'}</p>
+    </div>
+  </div>`;
+}
+
+function accordion(title, content, open=false) {
+  const id = 'acc-'+Math.random().toString(36).slice(2);
+  return `<div><div class="accordion-head" onclick="document.getElementById('${id}').classList.toggle('hidden');this.querySelector('span').textContent=document.getElementById('${id}').classList.contains('hidden')?'▼':'▲'">
+    ${title}<span>▼</span></div><div id="${id}" class="accordion-body ${open?'':'hidden'}">${content}</div></div>`;
+}
+
+// ===== P01 HOME =====
+function setHomeTab(tab) {
+  document.getElementById('homeTab-bus').className = `px-6 py-3 text-sm font-bold border-b-2 ${tab==='bus'?'border-primary text-primary':'border-transparent text-gray-500'}`;
+  document.getElementById('homeTab-travel').className = `px-6 py-3 text-sm font-bold border-b-2 ${tab==='travel'?'border-primary text-primary':'border-transparent text-gray-500'}`;
+  const cat = tab==='bus'?'버스 관광 코스':'여행 패키지';
+  const cats = catMap[cat];
+  const filtered = products.filter(p=>cats.includes(p.category));
+  const rec = filtered.filter(p=>p.recommended);
+  document.getElementById('homeGrid').innerHTML = (rec.length?rec:filtered).map(makeCard).join('');
+}
+function renderHome() { setHomeTab('bus'); }
+
+function heroSearch() {
+  const region = document.getElementById('searchRegion').value;
+  const type = document.getElementById('searchType').value;
+  const typeMap = {'당일 코스':'남도한바퀴','숙박 여행':'여행상품','시티투어':'시티투어','셔틀버스':'셔틀버스'};
+  const cat = typeMap[type] || '버스 관광 코스';
+  currentListCategory = cat;
+  if(region) listFilters.region = region;
+  else listFilters.region = '전체';
+  goPage('list', cat);
+}
+
+function heroQuick(keyword) {
+  // Map keywords to regions/categories for quick search
+  const regionMap = {'순천':'전남','여수':'전남','담양':'전남','제주':'제주','강진':'전남'};
+  const catMap2 = {'강진':'시티투어'};
+  const region = regionMap[keyword] || '전체';
+  const cat = catMap2[keyword] || (keyword==='제주'?'여행상품':'남도한바퀴');
+  listFilters.region = region;
+  currentListCategory = cat;
+  goPage('list', cat);
+}
+
+// ===== P02 LIST =====
+const heroThemes = {
+  '남도한바퀴': { bg:'linear-gradient(135deg,#1a472a,#2d6a4f)', sub:'매주 정기 운행', title:'남도한바퀴', desc:'순천만, 여수, 담양 — 남도의 아름다운 풍경을 편하게', emoji:'🚍' },
+  '여행상품':   { bg:'linear-gradient(135deg,#1a1a4e,#2d3a8c)', sub:'국내·제주 패키지', title:'여행상품', desc:'숙박부터 일정까지 — 버스 타고 떠나는 알찬 여행', emoji:'🧳' },
+  '시티투어':   { bg:'linear-gradient(135deg,#4a1a2e,#8c2d5e)', sub:'지역 문화 체험', title:'시티투어', desc:'강진, 광양, 보성 — 하루짜리 지역 특화 투어', emoji:'🏛️' },
+  '셔틀버스':   { bg:'linear-gradient(135deg,#3d2e1a,#6b4f2d)', sub:'정기 운행 셔틀', title:'셔틀버스', desc:'상무대 등 목적지까지 정기 셔틀 운행', emoji:'🚐' },
+  '버스 관광 코스': { bg:'linear-gradient(135deg,#1a1a2e,#0f3460)', sub:'매주 정기 운행', title:'버스 관광 코스', desc:'남도한바퀴, 시티투어, 셔틀까지 한눈에', emoji:'🚍' },
+  '여행 패키지':    { bg:'linear-gradient(135deg,#1a1a4e,#2d3a8c)', sub:'국내·제주 패키지', title:'여행 패키지', desc:'숙박 포함 알찬 여행 상품', emoji:'🧳' },
+};
+
+function renderList() {
+  // Hero
+  const theme = heroThemes[currentListCategory] || heroThemes['버스 관광 코스'];
+  const hero = document.getElementById('listHero');
+  hero.style.background = theme.bg;
+  document.getElementById('listHeroSub').textContent = theme.sub;
+  document.getElementById('listHeroTitle').textContent = theme.title;
+  document.getElementById('listHeroDesc').textContent = theme.desc;
+  document.getElementById('listHeroEmoji').textContent = theme.emoji;
+
+  const cats = catMap[currentListCategory]||catMap['버스 관광 코스'];
+  document.getElementById('listTitle').textContent = currentListCategory;
+  let filtered = products.filter(p=>cats.includes(p.category));
+  if(listFilters.region!=='전체') filtered=filtered.filter(p=>p.region===listFilters.region);
+  if(listFilters.duration!=='전체') filtered=filtered.filter(p=>p.duration===listFilters.duration);
+  const sort = document.getElementById('listSort').value;
+  filtered.sort((a,b)=>{
+    if(a.status==='매진'&&b.status!=='매진') return 1;
+    if(a.status!=='매진'&&b.status==='매진') return -1;
+    if(sort==='가격 낮은 순') return a.adultPrice-b.adultPrice;
+    if(sort==='가격 높은 순') return b.adultPrice-a.adultPrice;
+    return 0;
+  });
+  document.getElementById('listCount').textContent = `총 ${filtered.length}개`;
+  document.getElementById('listGrid').innerHTML = filtered.length? filtered.map(makeCard).join('') : '<div class="col-span-3 text-center py-20 text-gray-500 text-sm">조건에 맞는 상품이 없습니다</div>';
+
+  const regions=['전체','전남','전북','경남','경기','제주'];
+  const durs=['전체','당일','1박2일','2박3일','3박이상'];
+  document.getElementById('filterRegion').innerHTML = regions.map(r=>`<label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="region" ${listFilters.region===r?'checked':''} onchange="listFilters.region='${r}';renderList()" class="accent-primary"><span class="text-sm">${r}</span></label>`).join('');
+  document.getElementById('filterDuration').innerHTML = durs.map(d=>`<label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="dur" ${listFilters.duration===d?'checked':''} onchange="listFilters.duration='${d}';renderList()" class="accent-primary"><span class="text-sm">${d}</span></label>`).join('');
+}
+
+// ===== P03 DETAIL =====
+function renderDetail(id) {
+  const p = products.find(x=>x.id===id); if(!p) return;
+  booking.productId=p.id; booking.productName=p.name; booking.productType=p.type; booking.adultPrice=p.adultPrice; booking.childPrice=p.childPrice||0;
+  const sold = p.status==='매진';
+  const isShuttle = p.type==='shuttle';
+
+  // Right panel
+  let right = `<h1 class="font-bold text-2xl leading-tight mb-3">${p.name}</h1>
+    <div class="flex gap-1.5 mb-4">
+      <span class="text-xs px-2 py-0.5 bg-gray-100 rounded">${p.region}</span>
+      <span class="text-xs px-2 py-0.5 bg-gray-100 rounded">${p.duration}</span>
+      ${p.opDays?`<span class="text-xs px-2 py-0.5 bg-gray-100 rounded">매주 ${p.opDays.join('·')}요일</span>`:''}
+    </div>
+    <div class="border-t border-b border-gray-200 py-4 mb-4">`;
+
+  if(p.roomPrices) {
+    right += `<p class="text-xs text-gray-500 mb-2">가격 안내</p>`;
+    p.roomPrices.forEach(rp => { right+=`<div class="flex justify-between mb-1.5"><span class="text-sm">${rp.type}</span><span class="text-sm font-bold text-primary">${fmt(rp.price)}${rp.note?` <span class="text-xs text-gray-400">(${rp.note})</span>`:''}</span></div>`; });
+  } else {
+    right += `<div class="flex justify-between mb-1.5"><span class="text-sm">성인</span><span class="text-lg font-bold text-primary">${fmt(p.adultPrice)}</span></div>`;
+  }
+  if(p.childPrice) right += `<div class="flex justify-between"><span class="text-sm">소아</span><span class="text-sm font-bold text-primary">${fmt(p.childPrice)}</span></div>`;
+  if(!isShuttle) {
+    const sc = p.seats===0?'text-gray-400':p.seats<=5?'text-amber-500':'text-green-500';
+    right += `<div class="mt-3 flex items-center gap-1"><span class="text-xs text-gray-500">잔여석</span><span class="text-sm font-bold ${sc}">${p.seats===0?'매진':p.seats+'석'}</span></div>`;
+  }
+  right += `</div>`;
+
+  if(p.rounds) {
+    right += `<div class="mb-4"><p class="text-sm font-bold mb-2">운행 일정 (${p.rounds.length}${p.type==='citytour'?'일간':'회'} 운영)</p>`;
+    p.rounds.forEach(r => {
+      const rs = r.remain===0;
+      right += `<div class="flex justify-between py-2 border-b border-gray-100 ${rs?'opacity-50':''}"><div><span class="text-sm">[${r.r}회] ${r.s}${r.e!==r.s?' ~ '+r.e:''}</span><span class="text-xs text-gray-400 ml-2">${r.dur}</span></div><span class="text-xs ${rs?'text-gray-400':r.remain<=5?'text-amber-500':'text-gray-500'}">${rs?'매진':'잔여 '+r.remain+'석'}${!rs&&r.remain<=5?' ⚠':''}</span></div>`;
+    });
+    right += `</div>`;
+  }
+
+  if(!isShuttle) {
+    right += `<button onclick="goPage('date')" ${sold?'disabled':''} class="btn-primary">${sold?'매진':'예매하기'}</button>`;
+  }
+  document.getElementById('detailRight').innerHTML = right;
+
+  // Accordions
+  let acc = '';
+  if(!isShuttle && p.schedule.length) {
+    const days = [...new Set(p.schedule.map(s=>s.day||1))].sort();
+    let schedHtml = '';
+    days.forEach(d => {
+      if(days.length>1) schedHtml += `<p class="font-bold text-xs text-gray-800 mt-2 mb-1">── ${d}일차 ──</p>`;
+      p.schedule.filter(s=>(s.day||1)===d).forEach(s => { schedHtml+=`<div class="flex gap-3 py-1.5"><span class="text-xs text-gray-400 w-14 shrink-0">${s.t}</span><span class="text-sm">${s.p}${s.d?' <span class="text-xs text-gray-400">('+s.d+')</span>':''}</span></div>`; });
+    });
+    acc += accordion(days.length>1?'일정표':'코스 일정', schedHtml, true);
+  }
+  if(p.accommodation) acc += accordion('숙소 안내', `<div class="placeholder-img h-40 rounded-lg mb-3">숙소 이미지</div><p class="font-bold text-sm">${p.accommodation.name} (${p.accommodation.grade})</p><p class="text-xs text-gray-400">${p.accommodation.rooms}</p>`);
+  if(isShuttle && p.shuttleRoute) {
+    acc += accordion('노선 안내', p.shuttleRoute.map(s=>`<div class="flex gap-3 py-1.5"><span class="text-xs text-gray-400 w-14 shrink-0">${s.time}</span><span class="text-sm">${s.name}</span></div>`).join(''), true);
+  }
+  if(isShuttle && p.shuttleTimetable) acc += accordion('운행 시간표', `<p class="text-sm">${p.shuttleTimetable}</p>`);
+  if(p.includes.length||p.excludes.length) {
+    acc += accordion('포함 / 불포함', `<div class="flex gap-12">${p.includes.length?`<div><p class="font-bold text-xs mb-1">✅ 포함</p>${p.includes.map(i=>'<p class="text-sm py-0.5">· '+i+'</p>').join('')}</div>`:''}${p.excludes.length?`<div><p class="font-bold text-xs mb-1">❌ 불포함</p>${p.excludes.map(i=>'<p class="text-sm py-0.5">· '+i+'</p>').join('')}</div>`:''}</div>`);
+  }
+  if(!isShuttle && p.bps.length) {
+    acc += accordion('탑승지 안내', p.bps.map(bp=>`<div class="flex justify-between py-1.5"><div><span class="text-sm">${bp.name}</span><span class="text-xs text-gray-400 ml-2">${bp.time}</span></div><span class="text-xs ${bp.remain===0?'text-gray-400':bp.remain<=5?'text-amber-500':'text-gray-500'}">${bp.remain===0?'매진':'잔여 '+bp.remain+'석'}</span></div>`).join(''));
+  }
+  if(p.refund.length) {
+    acc += accordion('취소 · 환불 정책', p.refund.map(r=>`<div class="flex justify-between py-1"><span class="text-sm">${r.c}</span><span class="text-sm">${r.f}</span></div>`).join(''));
+  }
+  document.getElementById('detailAccordions').innerHTML = acc;
+}
+
+// ===== P04 DATE =====
+function renderDate() {
+  const p = products.find(x=>x.id===booking.productId); if(!p) return;
+  const isRound = p.type==='travel'||p.type==='citytour';
+  document.getElementById('dateContext').innerHTML = `<p class="font-bold text-lg">${p.name}</p>${p.opDays?`<p class="text-sm text-gray-500">매주 ${p.opDays.join('·')}요일 운행</p>`:''}`;
+  document.getElementById('dateSidebar').innerHTML = `<h3 class="font-bold text-sm mb-3">예매 요약</h3><div class="space-y-2 text-sm"><div class="flex justify-between"><span class="text-gray-400">상품명</span><span class="font-bold text-right max-w-[140px] truncate">${p.name}</span></div><div class="flex justify-between"><span class="text-gray-400">인원</span><span>미선택</span></div><div class="flex justify-between"><span class="text-gray-400">금액</span><span>—</span></div></div>`;
+
+  if(isRound) {
+    let html = `<h2 class="font-bold text-sm mb-3">출발일 선택</h2><div class="space-y-2">`;
+    p.rounds.forEach(r => {
+      const sold=r.remain===0;
+      html += `<div onclick="${sold?'':`selectRound(${r.r},'${r.s}','${r.e}')`}" class="radio-item ${sold?'disabled':''}" id="round-${r.r}">
+        <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+        <div class="flex-1"><span class="text-sm font-bold">[${r.r}회] ${r.s}${r.e!==r.s?' ~ '+r.e:''}</span>
+        <div class="flex justify-between mt-1"><span class="text-xs text-gray-400">${r.dur}</span><span class="text-xs ${sold?'text-gray-400':r.remain<=5?'text-amber-500':'text-gray-500'}">${sold?'매진':'잔여 '+r.remain+'석'}${!sold&&r.remain<=5?' ⚠':''}</span></div></div></div>`;
+    });
+    html += `</div><button id="dateNextBtn" class="btn-primary mt-6" disabled onclick="goPage('seat')">다음</button>`;
+    document.getElementById('dateMain').innerHTML = html;
+  } else {
+    // Calendar
+    const dayMap={일:0,월:1,화:2,수:3,목:4,금:5,토:6};
+    const opIdx = (p.opDays||[]).map(d=>dayMap[d]);
+    const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+    const daysInMonth=new Date(y,m+1,0).getDate(), firstDay=new Date(y,m,1).getDay();
+    const dayNames=['일','월','화','수','목','금','토'];
+    let cal = `<div class="flex items-center justify-center gap-4 mb-4"><span class="text-gray-300">◀</span><span class="font-bold text-base">${y}년 ${m+1}월</span><span class="cursor-pointer">▶</span></div>`;
+    cal += `<div class="grid grid-cols-7 text-center text-xs text-gray-400 mb-2">${dayNames.map(d=>`<span class="${d==='일'?'text-red-400':d==='토'?'text-blue-400':''}">${d}</span>`).join('')}</div>`;
+    cal += `<div class="grid grid-cols-7 text-center">`;
+    for(let i=0;i<firstDay;i++) cal+=`<div class="py-3"></div>`;
+    for(let d=1;d<=daysInMonth;d++) {
+      const dt=new Date(y,m,d), dow=dt.getDay();
+      const isPast=dt<new Date(y,m,now.getDate());
+      const isOp=opIdx.includes(dow)&&!isPast;
+      const fakeRem=isOp?((d*7)%15)+1:0;
+      const isLow=isOp&&fakeRem<=5&&fakeRem>0;
+      cal+=`<button onclick="${isOp?`selectCalDate(${y},${m},${d})`:''}" class="py-3 text-sm relative ${!isOp?'text-gray-300':'text-gray-800 hover:bg-gray-50 rounded-full'}" id="cal-${d}">${d}${isOp?`<span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ${isLow?'bg-amber-500':'bg-primary'}"></span>`:''}</button>`;
+    }
+    cal += `</div><div class="flex gap-5 justify-center mt-4 text-xs text-gray-400"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span> 예매 가능</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> 5석 이하</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gray-300"></span> 매진</span></div>`;
+    cal += `<button id="dateNextBtn" class="btn-primary mt-6" disabled onclick="goPage('seat')">다음</button>`;
+    document.getElementById('dateMain').innerHTML = cal;
+  }
+}
+let selectedCalDay=null;
+function selectCalDate(y,m,d) {
+  if(selectedCalDay) { const prev=document.getElementById('cal-'+selectedCalDay); if(prev) prev.className='py-3 text-sm relative text-gray-800 hover:bg-gray-50 rounded-full'; }
+  selectedCalDay=d;
+  const el=document.getElementById('cal-'+d); el.className='py-3 text-sm relative bg-primary text-white rounded-full font-bold';
+  booking.selectedDate=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  document.getElementById('dateNextBtn').disabled=false;
+}
+function selectRound(r,s,e) {
+  document.querySelectorAll('[id^=round-]').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('round-'+r).classList.add('selected');
+  booking.selectedRound=r; booking.selectedDate='2026-'+s;
+  document.getElementById('dateNextBtn').disabled=false;
+}
+
+// ===== P05 SEAT =====
+let seatState={bp:'',adults:1,children:0};
+function renderSeat() {
+  const p=products.find(x=>x.id===booking.productId); if(!p) return;
+  seatState={bp:'',adults:1,children:0};
+  const dayNames=['일','월','화','수','목','금','토'];
+  const d=new Date(booking.selectedDate);
+  document.getElementById('seatDateCtx').textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})`;
+
+  let left=`<h2 class="font-bold text-sm mb-3">탑승지 선택</h2><div class="space-y-2">`;
+  p.bps.forEach(bp => {
+    const sold=bp.remain===0;
+    left+=`<div onclick="${sold?'':`selectBP('${bp.id}','${bp.name}','${bp.time}',${bp.remain})`}" class="radio-item ${sold?'disabled':''}" id="seat-${bp.id}">
+      <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+      <div class="flex-1 flex items-center justify-between"><div><span class="text-sm font-bold">${bp.name}</span><span class="text-xs text-gray-400 ml-2">${bp.time}</span></div>
+      <span class="text-xs ${sold?'text-gray-400':bp.remain<=5?'text-amber-500':'text-gray-500'}">${sold?'매진':'잔여 '+bp.remain+'석'}${!sold&&bp.remain<=5?' ⚠ 마감 임박':''}</span></div></div>`;
+  });
+  left+=`</div>`;
+  document.getElementById('seatLeft').innerHTML=left;
+  updateSeatRight(p);
+}
+function selectBP(id,name,time,remain) {
+  document.querySelectorAll('[id^=seat-bp]').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('seat-'+id).classList.add('selected');
+  seatState.bp=id; booking.bpId=id; booking.bpName=name; booking.bpTime=time;
+  seatState.maxSeats=remain;
+  if(seatState.adults+seatState.children>remain){seatState.adults=1;seatState.children=0;}
+  const p=products.find(x=>x.id===booking.productId);
+  updateSeatRight(p);
+}
+function updateSeatRight(p) {
+  const at=p.adultPrice*seatState.adults, ct=(p.childPrice||0)*seatState.children, total=at+ct;
+  const max=seatState.maxSeats||0, tp=seatState.adults+seatState.children;
+  const canProceed=seatState.bp&&seatState.adults>=1&&tp<=max;
+  let html=`<div class="border border-gray-200 rounded-lg p-4 sticky top-20">
+    <h2 class="font-bold text-sm mb-4">인원 선택</h2>
+    <div class="flex items-center justify-between py-3"><div><p class="text-sm font-bold">성인</p><p class="text-xs text-gray-400">만 13세 이상</p></div>
+    <div class="flex items-center gap-2">
+      <button onclick="seatState.adults=Math.max(1,seatState.adults-1);updateSeatRight(products.find(x=>x.id===booking.productId))" class="w-7 h-7 rounded-full border flex items-center justify-center text-sm ${seatState.adults<=1?'border-gray-200 text-gray-300':'border-gray-300'}">−</button>
+      <span class="w-5 text-center font-bold text-sm">${seatState.adults}</span>
+      <button onclick="if(seatState.bp&&(seatState.adults+seatState.children)<seatState.maxSeats){seatState.adults++;updateSeatRight(products.find(x=>x.id===booking.productId))}" class="w-7 h-7 rounded-full border flex items-center justify-center text-sm ${!seatState.bp||tp>=max?'border-gray-200 text-gray-300':'border-gray-300'}">+</button>
+    </div></div><div class="text-right text-sm font-bold text-primary mb-2">${fmt(at)}</div>`;
+  if(p.childPrice) {
+    html+=`<div class="flex items-center justify-between py-3 border-t border-gray-100"><div><p class="text-sm font-bold">소아</p><p class="text-xs text-gray-400">만 4~12세</p></div>
+    <div class="flex items-center gap-2">
+      <button onclick="seatState.children=Math.max(0,seatState.children-1);updateSeatRight(products.find(x=>x.id===booking.productId))" class="w-7 h-7 rounded-full border flex items-center justify-center text-sm ${seatState.children<=0?'border-gray-200 text-gray-300':'border-gray-300'}">−</button>
+      <span class="w-5 text-center font-bold text-sm">${seatState.children}</span>
+      <button onclick="if(seatState.bp&&(seatState.adults+seatState.children)<seatState.maxSeats){seatState.children++;updateSeatRight(products.find(x=>x.id===booking.productId))}" class="w-7 h-7 rounded-full border flex items-center justify-center text-sm ${!seatState.bp||tp>=max?'border-gray-200 text-gray-300':'border-gray-300'}">+</button>
+    </div></div><div class="text-right text-sm font-bold text-primary mb-2">${fmt(ct)}</div>`;
+  }
+  html+=`<div class="border-t border-gray-200 pt-3 mt-2"><div class="flex justify-between"><span class="font-bold text-sm">합계</span><span class="font-bold text-lg text-primary">${fmt(total)}</span></div></div>
+    <button onclick="booking.adults=seatState.adults;booking.children=seatState.children;goPage('info')" class="btn-primary mt-4" ${canProceed?'':'disabled'}>다음</button></div>`;
+  document.getElementById('seatRight').innerHTML=html;
+}
+
+// ===== P06 INFO =====
+function renderInfo() {
+  const p=products.find(x=>x.id===booking.productId); if(!p) return;
+  const total=p.adultPrice*booking.adults+(p.childPrice||0)*booking.children;
+  const d=new Date(booking.selectedDate);
+  const dayNames=['일','월','화','수','목','금','토'];
+  const dateStr=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${dayNames[d.getDay()]})`;
+
+  document.getElementById('infoSummary').innerHTML=`<div class="border border-gray-200 rounded-lg p-5 sticky top-20">
+    <h3 class="font-bold text-sm mb-4">예매 정보 확인</h3>
+    <div class="space-y-3 text-sm">
+      <div><span class="text-xs text-gray-400">상품명</span><p class="font-bold mt-0.5">${booking.productName}</p></div>
+      <div><span class="text-xs text-gray-400">탑승일</span><p class="mt-0.5">${dateStr}</p></div>
+      <div><span class="text-xs text-gray-400">탑승지</span><p class="mt-0.5">${booking.bpName} ${booking.bpTime}</p></div>
+      <div><span class="text-xs text-gray-400">인원</span><p class="mt-0.5">성인 ${booking.adults}${booking.children>0?' / 소아 '+booking.children:''}</p></div>
+      <div class="border-t border-gray-200 pt-3"><span class="text-xs text-gray-400">합계</span><p class="font-bold text-lg text-primary mt-0.5">${fmt(total)}</p></div>
+    </div></div>`;
+
+  document.getElementById('infoForm').innerHTML=`
+    <h3 class="font-bold text-sm mb-4">예매자 정보</h3>
+    <label class="block mb-5"><span class="text-sm">이름 <span class="text-primary">*</span></span>
+      <input type="text" id="infoName" placeholder="홍길동" class="mt-1.5 w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-primary"></label>
+    <label class="block mb-1"><span class="text-sm">연락처 <span class="text-primary">*</span></span>
+      <input type="tel" id="infoPhone" placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="mt-1.5 w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-primary"></label>
+    <p class="text-xs text-gray-400 mb-6">※ 예매 확인 문자를 발송합니다</p>
+    <div class="border-t border-gray-200 pt-5">
+      <h3 class="font-bold text-sm mb-3">약관 동의</h3>
+      <div onclick="toggleAll()" class="flex items-center gap-2 py-1.5 cursor-pointer"><div class="check-box" id="chkAll">✓</div><span class="font-bold text-sm">아래 약관에 모두 동의합니다</span></div>
+      <div class="border-t border-gray-100 mt-2 pt-2 space-y-1 ml-7">
+        <div class="flex justify-between"><div onclick="toggleChk('chkTerms')" class="flex items-center gap-2 cursor-pointer"><div class="check-box" id="chkTerms">✓</div><span class="text-sm">[필수] 이용약관</span></div><span class="text-xs text-gray-400 cursor-pointer">보기 ▶</span></div>
+        <div class="flex justify-between"><div onclick="toggleChk('chkPrivacy')" class="flex items-center gap-2 cursor-pointer"><div class="check-box" id="chkPrivacy">✓</div><span class="text-sm">[필수] 개인정보 처리방침</span></div><span class="text-xs text-gray-400 cursor-pointer">보기 ▶</span></div>
+        <div class="flex justify-between"><div onclick="toggleChk('chkMarketing')" class="flex items-center gap-2 cursor-pointer"><div class="check-box" id="chkMarketing">✓</div><span class="text-sm">[선택] 마케팅 수신 동의</span></div><span class="text-xs text-gray-400 cursor-pointer">보기 ▶</span></div>
+      </div>
+    </div>
+    <button onclick="submitBooking()" id="submitBtn" class="btn-primary mt-8" disabled>결제하기 ${fmt(total)}</button>`;
+
+  // Attach input listeners
+  setTimeout(()=>{
+    document.getElementById('infoName').addEventListener('input', validateInfoForm);
+    document.getElementById('infoPhone').addEventListener('input', validateInfoForm);
+  },50);
+}
+function formatPhoneInput(el) {
+  let v=el.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>7) v=v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7);
+  else if(v.length>3) v=v.slice(0,3)+'-'+v.slice(3);
+  el.value=v;
+}
+function toggleChk(id) {
+  document.getElementById(id).classList.toggle('checked');
+  syncAll(); validateInfoForm();
+}
+function toggleAll() {
+  const all=document.getElementById('chkAll').classList.contains('checked');
+  ['chkAll','chkTerms','chkPrivacy','chkMarketing'].forEach(id=>{
+    document.getElementById(id).classList.toggle('checked',!all);
+  });
+  validateInfoForm();
+}
+function syncAll() {
+  const t=document.getElementById('chkTerms').classList.contains('checked');
+  const p=document.getElementById('chkPrivacy').classList.contains('checked');
+  const m=document.getElementById('chkMarketing').classList.contains('checked');
+  document.getElementById('chkAll').classList.toggle('checked',t&&p&&m);
+}
+function validateInfoForm() {
+  const name=document.getElementById('infoName').value.trim();
+  const phone=document.getElementById('infoPhone').value;
+  const terms=document.getElementById('chkTerms').classList.contains('checked');
+  const privacy=document.getElementById('chkPrivacy').classList.contains('checked');
+  const valid = name && /^010-\d{4}-\d{4}$/.test(phone) && terms && privacy;
+  document.getElementById('submitBtn').disabled=!valid;
+}
+function submitBooking() {
+  const p=products.find(x=>x.id===booking.productId);
+  const total=p.adultPrice*booking.adults+(p.childPrice||0)*booking.children;
+  alert(`예매 정보 확인\n\n상품: ${booking.productName}\n탑승지: ${booking.bpName} ${booking.bpTime}\n인원: 성인 ${booking.adults} / 소아 ${booking.children}\n합계: ${fmt(total)}\n\n예매자: ${document.getElementById('infoName').value}\n연락처: ${document.getElementById('infoPhone').value}\n\n→ 결제 화면으로 이동합니다 (프로토타입 범위 종료)`);
+}
+
+// Init
+renderHome();
+</script>
+</body>
+</html>
