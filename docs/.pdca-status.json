@@ -1,0 +1,301 @@
+{
+  "version": "2.0",
+  "lastUpdated": "2026-04-08T07:52:24.228Z",
+  "activeFeatures": [
+    "data",
+    "context",
+    "prototype",
+    "products",
+    "[id]",
+    "date",
+    "seat",
+    "info"
+  ],
+  "primaryFeature": "data",
+  "features": {
+    "data": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:05:01.014Z",
+        "lastUpdated": "2026-04-08T05:05:01.014Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\data\\products.ts"
+    },
+    "context": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:05:12.485Z",
+        "lastUpdated": "2026-04-08T05:05:12.485Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\context\\BookingContext.tsx"
+    },
+    "prototype": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:05:26.751Z",
+        "lastUpdated": "2026-04-08T05:21:32.320Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\app\\page.tsx"
+    },
+    "products": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:06:59.550Z",
+        "lastUpdated": "2026-04-08T07:52:24.228Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\app\\products\\page.tsx"
+    },
+    "[id]": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:07:43.423Z",
+        "lastUpdated": "2026-04-08T05:22:51.575Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\app\\products\\[id]\\page.tsx"
+    },
+    "date": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:08:32.054Z",
+        "lastUpdated": "2026-04-08T05:23:39.929Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\app\\booking\\date\\page.tsx"
+    },
+    "seat": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:08:56.890Z",
+        "lastUpdated": "2026-04-08T05:24:14.758Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\app\\booking\\seat\\page.tsx"
+    },
+    "info": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-08T05:10:02.991Z",
+        "lastUpdated": "2026-04-08T05:24:53.005Z"
+      },
+      "lastFile": "d:\\Works\\2026\\kumho\\prototype\\src\\app\\booking\\info\\page.tsx"
+    }
+  },
+  "pipeline": {
+    "currentPhase": 1,
+    "level": "Dynamic",
+    "phaseHistory": []
+  },
+  "session": {
+    "startedAt": "2026-04-07T23:53:34.901Z",
+    "onboardingCompleted": false,
+    "lastActivity": "2026-04-08T07:52:24.228Z"
+  },
+  "history": [
+    {
+      "timestamp": "2026-04-08T05:05:01.014Z",
+      "feature": "data",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:05:12.485Z",
+      "feature": "context",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:05:26.751Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:05:29.619Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:05:43.123Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:05:47.192Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:05:50.424Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:06:04.595Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:06:39.092Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:06:59.550Z",
+      "feature": "products",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:07:43.423Z",
+      "feature": "[id]",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:08:32.054Z",
+      "feature": "date",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:08:56.890Z",
+      "feature": "seat",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:10:02.991Z",
+      "feature": "info",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:10:33.679Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:10:54.624Z",
+      "feature": "products",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:11:17.743Z",
+      "feature": "date",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:11:19.946Z",
+      "feature": "seat",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:11:21.132Z",
+      "feature": "info",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:21:01.082Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:21:12.791Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:21:32.320Z",
+      "feature": "prototype",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:21:56.792Z",
+      "feature": "products",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:22:51.575Z",
+      "feature": "[id]",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:23:39.929Z",
+      "feature": "date",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:24:14.758Z",
+      "feature": "seat",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T05:24:53.005Z",
+      "feature": "info",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-08T07:52:24.228Z",
+      "feature": "products",
+      "phase": "do",
+      "action": "updated"
+    }
+  ]
+}
