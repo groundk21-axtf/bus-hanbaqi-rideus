@@ -1,15 +1,3 @@
 node_modules/
 .next/
-prototype/src/
-prototype/public/
-prototype/package*.json
-prototype/tsconfig.json
-prototype/next-env.d.ts
-prototype/next.config.ts
-prototype/postcss.config.mjs
-prototype/eslint.config.mjs
-prototype/CLAUDE.md
-prototype/AGENTS.md
-prototype/.next/
-prototype/node_modules/
 .bkit/
